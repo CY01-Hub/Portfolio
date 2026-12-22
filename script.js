@@ -648,7 +648,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (finePointer && !reduceMotion) {
     const magneticElements = document.querySelectorAll(
-      ".btn, " + ".theme-toggle, " + ".hamburger",
+      ".btn, " +
+        ".btn-project-action, " +
+        ".filter-btn, " +
+        ".back-to-top, " +
+        ".theme-toggle, " +
+        ".hamburger",
     );
 
     magneticElements.forEach((element) => {
@@ -1945,6 +1950,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const filterValue = btn.getAttribute("data-filter");
 
+        let visibleIndex = 0;
+
         cards.forEach((card) => {
           const categories = card.getAttribute("data-category")
             ? card.getAttribute("data-category").split(" ")
@@ -1952,8 +1959,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
           if (filterValue === "all" || categories.includes(filterValue)) {
             card.classList.remove("hide-card");
+            card.style.setProperty("--card-reveal-delay", `${visibleIndex * 70}ms`);
+            visibleIndex += 1;
             card.classList.add("fade-in");
-            setTimeout(() => card.classList.remove("fade-in"), 400);
+            setTimeout(() => card.classList.remove("fade-in"), 700);
           } else {
             const toggle = card.querySelector(".card-toggle");
             if (toggle?.getAttribute("aria-expanded") === "true") {
