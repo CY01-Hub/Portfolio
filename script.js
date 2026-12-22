@@ -883,11 +883,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (themeToggle) {
     const icon = themeToggle.querySelector("i");
-
     const savedTheme = localStorage.getItem("theme") || "dark";
 
     document.documentElement.setAttribute("data-theme", savedTheme);
-
     if (savedTheme === "light" && icon) {
       icon.className = "fas fa-sun";
     }
@@ -897,21 +895,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const newTheme = currentTheme === "dark" ? "light" : "dark";
 
-      document.documentElement.setAttribute("data-theme", newTheme);
+      document.body.classList.add("theme-transitioning");
 
-      localStorage.setItem("theme", newTheme);
+      requestAnimationFrame(() => {
+        document.documentElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
 
-      if (icon) {
-        icon.className = newTheme === "light" ? "fas fa-sun" : "fas fa-moon";
-      }
+        if (icon) {
+          icon.className =
+            newTheme === "light" ? "fas fa-sun" : "fas fa-moon";
 
-      if (!reduceMotion) {
-        document.body.classList.add("theme-switching");
+          if (!reduceMotion && icon.animate) {
+            icon.animate(
+              [
+                { transform: "rotate(-35deg) scale(0.75)", opacity: 0.2 },
+                { transform: "rotate(0deg) scale(1.12)", opacity: 1 },
+                { transform: "rotate(0deg) scale(1)", opacity: 1 },
+              ],
+              {
+                duration: 420,
+                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              },
+            );
+          }
+        }
 
-        setTimeout(() => {
-          document.body.classList.remove("theme-switching");
-        }, 500);
-      }
+        window.setTimeout(() => {
+          document.body.classList.remove("theme-transitioning");
+        }, 460);
+      });
     });
   }
 
@@ -1505,41 +1517,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        body.theme-switching::after {
-            content: "";
-
-            position: fixed;
-            inset: 0;
-
-            z-index: 99997;
-
-            pointer-events: none;
-
-            background:
-                radial-gradient(
-                    circle at center,
-                    rgba(96,165,250,.16),
-                    transparent 55%
-                );
-
-            animation:
-                themeFlash .5s
-                ease-out forwards;
-        }
-
-        @keyframes themeFlash {
-
-            from {
-                opacity: 1;
-                transform: scale(.7);
-            }
-
-            to {
-                opacity: 0;
-                transform: scale(1.2);
-            }
-
-        }
 
         body.keyboard-nav
         a:focus-visible,
@@ -1797,6 +1774,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const actionLabel = document.createElement("span");
         const chevron = document.createElement("i");
         const details = document.createElement("div");
+        const originalStack = content.querySelector(".proj-stack");
+        const stackCount = originalStack?.querySelectorAll(":scope > span").length || 0;
+        const originalDescription = content.querySelector("p")?.textContent.trim() || "";
+        const reportLink = content.querySelector(".btn-pdf-link")?.getAttribute("href") || "#";
+        const sourceLink = content.querySelector(".btn-source-link")?.getAttribute("href") || "#";
 
         toggle.type = "button";
         toggle.className = "project-toggle card-toggle";
@@ -1833,10 +1815,109 @@ document.addEventListener("DOMContentLoaded", () => {
 
         title.remove();
         while (content.firstChild) details.append(content.firstChild);
+
+        const impactStrip = document.createElement("div");
+        impactStrip.className = "project-impact-strip";
+        impactStrip.innerHTML = `
+          <div class="project-impact-item">
+            <span class="project-impact-value">${stackCount}</span>
+            <span class="project-impact-label">Technology areas</span>
+          </div>
+          <div class="project-impact-item">
+            <span class="project-impact-value">AI / ML</span>
+            <span class="project-impact-label">Core capability</span>
+          </div>
+          <div class="project-impact-item">
+            <span class="project-impact-value">Full Stack</span>
+            <span class="project-impact-label">Implementation scope</span>
+          </div>
+        `;
+
+        const originalStackInDetails = details.querySelector(".proj-stack");
+        details.insertBefore(impactStrip, originalStackInDetails || details.firstChild);
         content.append(toggle, details);
         card.classList.add("project-expandable-card", "expandable-card");
         addIconWatermark(card, sourceIcon, "project");
+
+        card.dataset.modalTitle = titleText.textContent;
+        card.dataset.modalDescription = originalDescription;
+        card.dataset.modalLogo = sourceIcon instanceof HTMLImageElement ? sourceIcon.src : "";
+        card.dataset.modalReport = reportLink;
+        card.dataset.modalSource = sourceLink;
       });
+
+      const projectModal = document.getElementById("projectModal");
+      const projectModalTitle = document.getElementById("projectModalTitle");
+      const projectModalLogo = document.getElementById("projectModalLogo");
+      const projectModalDescription = document.getElementById(
+        "projectModalDescription",
+      );
+      const projectModalStack = document.getElementById("projectModalStack");
+      const projectModalReport = document.getElementById("projectModalReport");
+      const projectModalSource = document.getElementById("projectModalSource");
+
+      const closeProjectModal = () => {
+        if (!projectModal) return;
+        projectModal.classList.remove("open");
+        projectModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      };
+
+      if (projectModal) {
+        grid?.addEventListener("click", (event) => {
+          const pdfLink = event.target.closest(".btn-pdf-link");
+          if (!pdfLink) return;
+          const card = pdfLink.closest(".project-expandable-card");
+          if (!card) return;
+
+          event.preventDefault();
+
+          const stackLabels = [
+            ...card.querySelectorAll(".proj-stack > span"),
+          ].map((item) => item.textContent.trim());
+
+          if (projectModalTitle)
+            projectModalTitle.textContent = card.dataset.modalTitle || "";
+          if (projectModalLogo) {
+            projectModalLogo.src = card.dataset.modalLogo || "";
+            projectModalLogo.alt = `${card.dataset.modalTitle || "Project"} logo`;
+          }
+          if (projectModalDescription)
+            projectModalDescription.textContent =
+              card.dataset.modalDescription || "";
+          if (projectModalStack) {
+            projectModalStack.replaceChildren(
+              ...stackLabels.map((label) => {
+                const chip = document.createElement("span");
+                chip.textContent = label;
+                return chip;
+              }),
+            );
+          }
+          if (projectModalReport)
+            projectModalReport.href = card.dataset.modalReport || "#";
+          if (projectModalSource)
+            projectModalSource.href = card.dataset.modalSource || "#";
+
+          projectModal.classList.add("open");
+          projectModal.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          projectModal.querySelector(".project-modal-close")?.focus();
+        });
+
+        projectModal.querySelectorAll("[data-modal-close]").forEach((element) => {
+          element.addEventListener("click", closeProjectModal);
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (
+            event.key === "Escape" &&
+            projectModal.classList.contains("open")
+          ) {
+            closeProjectModal();
+          }
+        });
+      }
 
       grid?.addEventListener("click", (event) => {
         const card = event.target.closest(".project-expandable-card");
