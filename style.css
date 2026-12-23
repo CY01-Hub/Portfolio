@@ -1503,6 +1503,25 @@ header.nav-hidden {
   opacity: 0.075;
   transform: none;
 }
+
+#achievements .achievement-card {
+  position: relative;
+  isolation: isolate;
+}
+
+#achievements .achievement-card .proj-details {
+  position: relative;
+  z-index: 1;
+}
+
+#achievements .achievement-icon-watermark {
+  opacity: 0.06;
+}
+
+#achievements .achievement-card:hover .achievement-icon-watermark {
+  opacity: 0.10;
+  transform: scale(1.04);
+}
 #certificates .projects-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
@@ -4824,29 +4843,18 @@ section::after {
   animation: sectionRingDrift 12s ease-in-out infinite alternate;
 }
 
-section::before {
-  content: "";
-  position: absolute;
-  width: clamp(220px, 26vw, 420px);
-  height: clamp(220px, 26vw, 420px);
-  left: clamp(-150px, -6vw, -50px);
-  top: 22%;
-  border: 1px solid rgba(96, 165, 250, 0.07);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 48px rgba(96, 165, 250, 0.012),
-    0 0 0 96px rgba(96, 165, 250, 0.008);
-  pointer-events: none;
-  z-index: 0;
-  animation: sectionLeftRingDrift 14s ease-in-out infinite alternate;
+section:nth-of-type(even)::after {
+  right: auto;
+  left: clamp(-180px, -8vw, -70px);
+  animation-name: sectionLeftRingDrift;
 }
 
 @keyframes sectionLeftRingDrift {
   from {
-    transform: translateY(0) translateX(0) scale(1);
+    transform: translateY(-50%) translateX(0) scale(1);
   }
   to {
-    transform: translateY(24px) translateX(14px) scale(1.02);
+    transform: translateY(-50%) translateX(18px) scale(1.025);
   }
 }
 
@@ -4938,19 +4946,18 @@ section::before {
 }
 
 .skills-categorized-container {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
 }
 
 .skill-category-block {
-  height: 100%;
-  padding: 1.15rem;
+  height: auto;
+  padding: 1.25rem 1.5rem;
 }
 
 .skill-category-block:last-child {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .category-title {
@@ -5143,11 +5150,9 @@ footer {
     opacity: 0.7;
   }
 
-  section::before {
-    width: 200px;
-    height: 200px;
-    left: -130px;
-    opacity: 0.65;
+  section:nth-of-type(even)::after {
+    right: auto;
+    left: -150px;
   }
 
   .hero-section {
@@ -5241,5 +5246,87 @@ footer {
   body::before,
   .hero-section::after {
     display: none;
+  }
+}
+
+/* Achievement cards: certificate-style centered icons */
+#achievements .achievement-card {
+  min-height: 330px;
+  overflow: hidden;
+  border-color: rgba(96, 165, 250, 0.18);
+  background:
+    linear-gradient(145deg, rgba(96, 165, 250, 0.055), transparent 48%),
+    var(--bg-cards);
+}
+
+#achievements .achievement-bg-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
+  opacity: 0.055;
+  border: 1px solid rgba(96, 165, 250, 0.12);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#achievements .achievement-bg-icon i {
+  font-size: clamp(10rem, 13vw, 12.5rem);
+  line-height: 1;
+  filter: drop-shadow(0 18px 38px rgba(59, 130, 246, 0.18));
+}
+
+#achievements .achievement-card:hover .achievement-bg-icon {
+  opacity: 0.075;
+  transform: translate(-50%, -50%) scale(1.035);
+}
+
+#achievements .achievement-icon-watermark {
+  z-index: 1;
+  opacity: 0.22;
+  color: var(--secondary);
+  filter: drop-shadow(0 18px 38px rgba(59, 130, 246, 0.16));
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#achievements .achievement-icon-watermark i {
+  font-size: clamp(8.5rem, 12vw, 11rem);
+  opacity: 0.7;
+  transform: translateY(8px);
+}
+
+#achievements .achievement-card:hover .achievement-icon-watermark {
+  opacity: 0.28;
+  transform: scale(1.035);
+}
+
+#achievements .achievement-card .proj-details {
+  z-index: 2;
+  background: transparent;
+  border-radius: 12px;
+}
+
+[data-theme="light"] #achievements .achievement-card .proj-details {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.72));
+}
+
+@media (max-width: 640px) {
+  #achievements .achievement-card {
+    min-height: 300px;
+  }
+
+  #achievements .achievement-icon-watermark i {
+    font-size: 8.5rem;
   }
 }

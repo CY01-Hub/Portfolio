@@ -2023,6 +2023,17 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    if (section.id === "achievements") {
+      cards.forEach((card) => {
+        const title = card.querySelector(".proj-details h3");
+        const sourceIcon = title?.querySelector("i");
+        if (!sourceIcon) return;
+
+        card.classList.add("achievement-card");
+        addIconWatermark(card, sourceIcon, "achievement");
+      });
+    }
+
     filterBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         // Remove active state from current section's buttons
