@@ -351,6 +351,11 @@ document.addEventListener("DOMContentLoaded", () => {
       progressBar.style.width = `${progress}%`;
     }
 
+    const navbar = document.getElementById("navbar");
+    if (navbar) {
+      navbar.classList.toggle("nav-scrolled", window.scrollY > 24);
+    }
+
     if (backToTop) {
       if (window.scrollY > 500) {
         backToTop.classList.add("show");
